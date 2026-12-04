@@ -399,7 +399,7 @@ a{color:inherit}
       </div>
 
       <!-- PRJ 06 PHOTO FRAME -->
-      <div data-reveal="" style="display:flex;gap:44px;flex-wrap:wrap-reverse;align-items:center;">
+      <div data-reveal="" style="display:flex;gap:44px;flex-wrap:wrap-reverse;align-items:center;margin-bottom:64px;">
         <div style="flex:1.1;min-width:300px;">
           <div style="font-size:12px;letter-spacing:.22em;color:#1fe5ff;margin-bottom:14px;">[ PRJ_06 ]</div>
           <h3 style="margin:0 0 8px;font-size:clamp(34px,5vw,46px);font-weight:800;letter-spacing:-.02em;color:#e9e9f2;cursor:default;" style-hover="animation:glitchSkew .3s steps(3,end) infinite;color:#1fe5ff;">PHOTO FRAME</h3>
@@ -426,6 +426,111 @@ a{color:inherit}
             <img src="./images/photoframe-mobile.jpg" alt="Photo Frame admin panel on a phone" loading="lazy" style="flex:1;min-width:0;height:150px;object-fit:cover;object-position:top;border:1px solid rgba(120,140,180,.25);">
           </div>
           <div style="position:absolute;bottom:12px;right:12px;width:16px;height:16px;border-right:2px solid rgba(255,43,214,.5);border-bottom:2px solid rgba(255,43,214,.5);"></div>
+        </div>
+      </div>
+
+      <!-- PRJ 07 THEATER SCHEDULER -->
+      <div data-reveal="" style="display:flex;gap:44px;flex-wrap:wrap;align-items:center;margin-bottom:64px;">
+        <div style="flex:1;min-width:300px;position:relative;min-height:340px;border:1px solid rgba(120,140,180,.2);background:repeating-linear-gradient(45deg,rgba(120,140,180,.05) 0 12px,transparent 12px 24px);display:flex;flex-direction:column;justify-content:center;gap:10px;padding:14px;box-sizing:border-box;overflow:hidden;clip-path:polygon(0 0,calc(100% - 18px) 0,100% 18px,100% 100%,18px 100%,0 calc(100% - 18px));">
+          <div style="position:absolute;inset:0;background:radial-gradient(circle at 30% 70%,rgba(255,43,214,.12),transparent 60%);pointer-events:none;"></div>
+          <img src="./images/theater-app.jpg" alt="Theater Scheduler: import the showtimes file, set each server's shift, and generate a schedule" loading="lazy" style="position:relative;width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top;border:1px solid rgba(120,140,180,.25);">
+          <img src="./images/theater-schedule-pdf.jpg" alt="Generated schedule PDF listing each show with its assigned server" loading="lazy" style="position:relative;width:100%;height:150px;object-fit:cover;object-position:top;border:1px solid rgba(120,140,180,.25);">
+        </div>
+        <div style="flex:1.1;min-width:300px;">
+          <div style="font-size:12px;letter-spacing:.22em;color:#1fe5ff;margin-bottom:14px;">[ PRJ_07 ]</div>
+          <h3 style="margin:0 0 8px;font-size:clamp(34px,5vw,46px);font-weight:800;letter-spacing:-.02em;color:#e9e9f2;cursor:default;" style-hover="animation:glitchSkew .3s steps(3,end) infinite;color:#ff2bd6;">THEATER SCHEDULER</h3>
+          <div style="font-size:13px;letter-spacing:.14em;color:#ff2bd6;margin-bottom:20px;">// INIT BUILD · TEAM DESKTOP APP</div>
+          <p style="margin:0 0 14px;font-size:15px;line-height:1.75;color:#9a9ab0;max-width:520px;text-wrap:pretty;">A desktop app that builds a movie theater's server schedule, made by a 6-person INIT Build team for the theater where our team lead works as a server. A manager imports the showtimes spreadsheet, sets each server's shift, and a Python solver assigns servers to every show while following the coverage rules. My parts: connecting the app to the solver, Windows and Mac installers that bundle the solver so nobody needs Python, and a downloadable PDF of each schedule.</p>
+          <div style="font-size:12px;letter-spacing:.1em;color:#5f5f78;margin-bottom:22px;">// Electron · React 19 + Vite · Python OR-Tools · SQLite · installers built by GitHub Actions</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px;">
+            <span style="font-size:11px;letter-spacing:.06em;color:#9a9ab0;border:1px solid rgba(120,140,180,.22);padding:6px 10px;">ELECTRON</span>
+            <span style="font-size:11px;letter-spacing:.06em;color:#9a9ab0;border:1px solid rgba(120,140,180,.22);padding:6px 10px;">REACT</span>
+            <span style="font-size:11px;letter-spacing:.06em;color:#9a9ab0;border:1px solid rgba(120,140,180,.22);padding:6px 10px;">PYTHON</span>
+            <span style="font-size:11px;letter-spacing:.06em;color:#9a9ab0;border:1px solid rgba(120,140,180,.22);padding:6px 10px;">SQLITE</span>
+            <span style="font-size:11px;letter-spacing:.06em;color:#9a9ab0;border:1px solid rgba(120,140,180,.22);padding:6px 10px;">GITHUB ACTIONS</span>
+          </div>
+          <div style="display:flex;gap:12px;flex-wrap:wrap;">
+            <a href="https://github.com/Davbp24/advanced-web-dev" target="_blank" rel="noopener" style="text-decoration:none;font-size:12px;letter-spacing:.1em;color:#c9c9d8;border:1px solid rgba(120,140,180,.25);padding:10px 15px;" style-hover="border-color:#1fe5ff;color:#1fe5ff;background:rgba(31,229,255,.06);">[ GITHUB ↗ ]</a>
+            <a href="https://github.com/Davbp24/advanced-web-dev/releases/latest" target="_blank" rel="noopener" style="text-decoration:none;font-size:12px;letter-spacing:.1em;color:#c9c9d8;border:1px solid rgba(120,140,180,.25);padding:10px 15px;" style-hover="border-color:#1fe5ff;color:#1fe5ff;background:rgba(31,229,255,.06);">[ DOWNLOAD ↗ ]</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- PRJ 08 ASK-YOUR-DATABASE -->
+      <div data-reveal="" style="display:flex;gap:44px;flex-wrap:wrap-reverse;align-items:center;margin-bottom:64px;">
+        <div style="flex:1.1;min-width:300px;">
+          <div style="font-size:12px;letter-spacing:.22em;color:#1fe5ff;margin-bottom:14px;">[ PRJ_08 ]</div>
+          <h3 style="margin:0 0 8px;font-size:clamp(34px,5vw,46px);font-weight:800;letter-spacing:-.02em;color:#e9e9f2;cursor:default;" style-hover="animation:glitchSkew .3s steps(3,end) infinite;color:#1fe5ff;">ASK-YOUR-DATABASE</h3>
+          <div style="font-size:13px;letter-spacing:.14em;color:#ff2bd6;margin-bottom:20px;">// CLASS PROJECT · BUILT ON IBM RESEARCH'S MELLEA</div>
+          <p style="margin:0 0 14px;font-size:15px;line-height:1.75;color:#9a9ab0;max-width:520px;text-wrap:pretty;">Ask a movie database a question in plain English, and an IBM Granite model running locally writes the SQL to answer it. Built for CIS 3590 with IBM Research's Mellea library, which runs the AI's query and sends any error back for another try. I wrote the answer key and scorer for the 32 test questions, and our benchmark showed Mellea raising accuracy on the 3B model from 69% to 75% while cutting crashes in half.</p>
+          <div style="font-size:12px;letter-spacing:.1em;color:#5f5f78;margin-bottom:22px;">// Python · Mellea · IBM Granite on Ollama · SQLite</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px;">
+            <span style="font-size:11px;letter-spacing:.06em;color:#9a9ab0;border:1px solid rgba(120,140,180,.22);padding:6px 10px;">PYTHON</span>
+            <span style="font-size:11px;letter-spacing:.06em;color:#9a9ab0;border:1px solid rgba(120,140,180,.22);padding:6px 10px;">MELLEA</span>
+            <span style="font-size:11px;letter-spacing:.06em;color:#9a9ab0;border:1px solid rgba(120,140,180,.22);padding:6px 10px;">IBM GRANITE</span>
+            <span style="font-size:11px;letter-spacing:.06em;color:#9a9ab0;border:1px solid rgba(120,140,180,.22);padding:6px 10px;">OLLAMA</span>
+            <span style="font-size:11px;letter-spacing:.06em;color:#9a9ab0;border:1px solid rgba(120,140,180,.22);padding:6px 10px;">SQL</span>
+          </div>
+          <div style="display:flex;gap:12px;flex-wrap:wrap;">
+            <a href="https://github.com/dannysusername/mellea-nl2sql-group3" target="_blank" rel="noopener" style="text-decoration:none;font-size:12px;letter-spacing:.1em;color:#c9c9d8;border:1px solid rgba(120,140,180,.25);padding:10px 15px;" style-hover="border-color:#1fe5ff;color:#1fe5ff;background:rgba(31,229,255,.06);">[ GITHUB ↗ ]</a>
+            <a href="https://github.com/dannysusername/mellea-nl2sql-group3/blob/issue-14-benchmark/README.md" target="_blank" rel="noopener" style="text-decoration:none;font-size:12px;letter-spacing:.1em;color:#c9c9d8;border:1px solid rgba(120,140,180,.25);padding:10px 15px;" style-hover="border-color:#1fe5ff;color:#1fe5ff;background:rgba(31,229,255,.06);">[ RESULTS ↗ ]</a>
+          </div>
+        </div>
+        <div style="flex:1;min-width:300px;position:relative;min-height:340px;border:1px solid rgba(120,140,180,.2);background:repeating-linear-gradient(-45deg,rgba(120,140,180,.05) 0 12px,transparent 12px 24px);display:flex;flex-direction:column;justify-content:center;gap:10px;padding:14px;box-sizing:border-box;overflow:hidden;clip-path:polygon(18px 0,100% 0,100% calc(100% - 18px),calc(100% - 18px) 100%,0 100%,0 18px);">
+          <div style="position:absolute;inset:0;background:radial-gradient(circle at 70% 30%,rgba(31,229,255,.12),transparent 60%);pointer-events:none;"></div>
+          <img src="./images/mellea-benchmark.jpg" alt="Benchmark table: baseline versus Mellea on two IBM Granite model sizes" loading="lazy" style="position:relative;width:100%;object-fit:contain;object-position:top;border:1px solid rgba(120,140,180,.25);">
+        </div>
+      </div>
+
+      <!-- PRJ 09 BOXLANG EXPAND SELECTION -->
+      <div data-reveal="" style="display:flex;gap:44px;flex-wrap:wrap;align-items:center;margin-bottom:64px;">
+        <div style="flex:1;min-width:300px;position:relative;min-height:340px;border:1px solid rgba(120,140,180,.2);background:repeating-linear-gradient(45deg,rgba(120,140,180,.05) 0 12px,transparent 12px 24px);display:flex;flex-direction:column;justify-content:center;gap:10px;padding:14px;box-sizing:border-box;overflow:hidden;clip-path:polygon(0 0,calc(100% - 18px) 0,100% 18px,100% 100%,18px 100%,0 calc(100% - 18px));">
+          <div style="position:absolute;inset:0;background:radial-gradient(circle at 30% 70%,rgba(255,43,214,.12),transparent 60%);pointer-events:none;"></div>
+          <img src="./images/boxlang-pr.jpg" alt="BoxLang language server pull request #76: Add syntax-aware Expand Selection" loading="lazy" style="position:relative;width:100%;object-fit:contain;object-position:top;border:1px solid rgba(120,140,180,.25);">
+        </div>
+        <div style="flex:1.1;min-width:300px;">
+          <div style="font-size:12px;letter-spacing:.22em;color:#1fe5ff;margin-bottom:14px;">[ PRJ_09 ]</div>
+          <h3 style="margin:0 0 8px;font-size:clamp(34px,5vw,46px);font-weight:800;letter-spacing:-.02em;color:#e9e9f2;cursor:default;" style-hover="animation:glitchSkew .3s steps(3,end) infinite;color:#ff2bd6;">BOXLANG EXPAND SELECTION</h3>
+          <div style="font-size:13px;letter-spacing:.14em;color:#ff2bd6;margin-bottom:20px;">// PULL REQUEST · BOXLANG LANGUAGE SERVER</div>
+          <p style="margin:0 0 14px;font-size:15px;line-height:1.75;color:#9a9ab0;max-width:520px;text-wrap:pretty;">Added Expand Selection to the BoxLang language server, the program that gives editors like VS Code their smart features for BoxLang code. The shortcut now grows a selection by the code's structure: from a variable to the expression, the statement, then the whole function. I wrote 9 JUnit tests before the feature, covering nested selections, multiple cursors, empty files and unsaved edits. Built on a 4-person course team; the pull request is open for maintainer review.</p>
+          <div style="font-size:12px;letter-spacing:.1em;color:#5f5f78;margin-bottom:22px;">// Java · Language Server Protocol · JUnit · CIS 3590</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px;">
+            <span style="font-size:11px;letter-spacing:.06em;color:#9a9ab0;border:1px solid rgba(120,140,180,.22);padding:6px 10px;">JAVA</span>
+            <span style="font-size:11px;letter-spacing:.06em;color:#9a9ab0;border:1px solid rgba(120,140,180,.22);padding:6px 10px;">LSP</span>
+            <span style="font-size:11px;letter-spacing:.06em;color:#9a9ab0;border:1px solid rgba(120,140,180,.22);padding:6px 10px;">JUNIT</span>
+            <span style="font-size:11px;letter-spacing:.06em;color:#9a9ab0;border:1px solid rgba(120,140,180,.22);padding:6px 10px;">TEST-FIRST</span>
+            <span style="font-size:11px;letter-spacing:.06em;color:#9a9ab0;border:1px solid rgba(120,140,180,.22);padding:6px 10px;">PULL REQUEST</span>
+          </div>
+          <div style="display:flex;gap:12px;flex-wrap:wrap;">
+            <a href="https://github.com/ortus-boxlang/boxlang-lsp" target="_blank" rel="noopener" style="text-decoration:none;font-size:12px;letter-spacing:.1em;color:#c9c9d8;border:1px solid rgba(120,140,180,.25);padding:10px 15px;" style-hover="border-color:#1fe5ff;color:#1fe5ff;background:rgba(31,229,255,.06);">[ GITHUB ↗ ]</a>
+            <a href="https://github.com/ortus-boxlang/boxlang-lsp/pull/76" target="_blank" rel="noopener" style="text-decoration:none;font-size:12px;letter-spacing:.1em;color:#c9c9d8;border:1px solid rgba(120,140,180,.25);padding:10px 15px;" style-hover="border-color:#1fe5ff;color:#1fe5ff;background:rgba(31,229,255,.06);">[ PULL REQUEST ↗ ]</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- PRJ 10 BISCAYNE BAY WATER QUALITY -->
+      <div data-reveal="" style="display:flex;gap:44px;flex-wrap:wrap-reverse;align-items:center;">
+        <div style="flex:1.1;min-width:300px;">
+          <div style="font-size:12px;letter-spacing:.22em;color:#1fe5ff;margin-bottom:14px;">[ PRJ_10 ]</div>
+          <h3 style="margin:0 0 8px;font-size:clamp(34px,5vw,46px);font-weight:800;letter-spacing:-.02em;color:#e9e9f2;cursor:default;" style-hover="animation:glitchSkew .3s steps(3,end) infinite;color:#1fe5ff;">BISCAYNE BAY WATER QUALITY</h3>
+          <div style="font-size:13px;letter-spacing:.14em;color:#ff2bd6;margin-bottom:20px;">// DATA DASHBOARD · CIS 3590</div>
+          <p style="margin:0 0 14px;font-size:15px;line-height:1.75;color:#9a9ab0;max-width:520px;text-wrap:pretty;">An interactive dashboard for 942 readings from an underwater vehicle that surveyed Biscayne Bay. Pick a measurement like salinity or dissolved oxygen, narrow the time window, and see the survey path on a map colored by that value, a time series with a 60-second average, and summary numbers. Most of the work was cleaning the data: I cut a 69-column file down to the useful columns and dropped turbidity after finding every reading was negative, a sensor fault.</p>
+          <div style="font-size:12px;letter-spacing:.1em;color:#5f5f78;margin-bottom:22px;">// Python · Streamlit · pandas · Plotly · live on Streamlit Cloud</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px;">
+            <span style="font-size:11px;letter-spacing:.06em;color:#9a9ab0;border:1px solid rgba(120,140,180,.22);padding:6px 10px;">PYTHON</span>
+            <span style="font-size:11px;letter-spacing:.06em;color:#9a9ab0;border:1px solid rgba(120,140,180,.22);padding:6px 10px;">STREAMLIT</span>
+            <span style="font-size:11px;letter-spacing:.06em;color:#9a9ab0;border:1px solid rgba(120,140,180,.22);padding:6px 10px;">PANDAS</span>
+            <span style="font-size:11px;letter-spacing:.06em;color:#9a9ab0;border:1px solid rgba(120,140,180,.22);padding:6px 10px;">PLOTLY</span>
+            <span style="font-size:11px;letter-spacing:.06em;color:#9a9ab0;border:1px solid rgba(120,140,180,.22);padding:6px 10px;">DATA CLEANING</span>
+          </div>
+          <div style="display:flex;gap:12px;flex-wrap:wrap;">
+            <a href="https://github.com/dannysusername/StreamlitDataApp" target="_blank" rel="noopener" style="text-decoration:none;font-size:12px;letter-spacing:.1em;color:#c9c9d8;border:1px solid rgba(120,140,180,.25);padding:10px 15px;" style-hover="border-color:#1fe5ff;color:#1fe5ff;background:rgba(31,229,255,.06);">[ GITHUB ↗ ]</a>
+            <a href="https://danielibarra.streamlit.app" target="_blank" rel="noopener" style="text-decoration:none;font-size:12px;letter-spacing:.1em;color:#c9c9d8;border:1px solid rgba(120,140,180,.25);padding:10px 15px;" style-hover="border-color:#1fe5ff;color:#1fe5ff;background:rgba(31,229,255,.06);">[ LIVE ↗ ]</a>
+          </div>
+        </div>
+        <div style="flex:1;min-width:300px;position:relative;min-height:340px;border:1px solid rgba(120,140,180,.2);background:repeating-linear-gradient(-45deg,rgba(120,140,180,.05) 0 12px,transparent 12px 24px);display:flex;flex-direction:column;justify-content:center;gap:10px;padding:14px;box-sizing:border-box;overflow:hidden;clip-path:polygon(18px 0,100% 0,100% calc(100% - 18px),calc(100% - 18px) 100%,0 100%,0 18px);">
+          <div style="position:absolute;inset:0;background:radial-gradient(circle at 70% 30%,rgba(31,229,255,.12),transparent 60%);pointer-events:none;"></div>
+          <img src="./images/biscayne-overview.jpg" alt="Biscayne Bay Water Quality dashboard: overview with readings and averages" loading="lazy" style="position:relative;width:100%;object-fit:contain;object-position:top;border:1px solid rgba(120,140,180,.25);">
         </div>
       </div>
     </div>

@@ -42,6 +42,10 @@ The top nav collapses to a hamburger menu on screens under 900px, so it reads we
 | **Compass** | School task tracker that parses syllabus PDFs into a calendar | [open](https://compass.danielibarra.com) | [repo](https://github.com/dannysusername/Compass) |
 | **Pit Stop** | Team capstone: collaborative car maintenance tracker with vehicle sharing | [open](https://pitstop.danielibarra.com) | [repo](https://github.com/team-PitStop/PitStop) |
 | **Photo Frame** | Raspberry Pi photo frame and household kiosk, run from a phone on the home wi-fi | runs on a home Pi | [repo](https://github.com/dannysusername/photoframe) |
+| **Theater Scheduler** | INIT Build team desktop app that schedules servers for a movie theater | [download](https://github.com/Davbp24/advanced-web-dev/releases/latest) | [repo](https://github.com/Davbp24/advanced-web-dev) |
+| **Ask-Your-Database** | CIS 3590 class project built on IBM Research's Mellea: plain-English questions to SQL, with a benchmark | — | [repo](https://github.com/dannysusername/mellea-nl2sql-group3/tree/issue-14-benchmark) |
+| **BoxLang Expand Selection** | Pull request adding Expand Selection to the BoxLang language server | — | [PR](https://github.com/ortus-boxlang/boxlang-lsp/pull/76) |
+| **Biscayne Bay Water Quality** | Streamlit dashboard for an underwater-vehicle water-quality survey | [open](https://danielibarra.streamlit.app) | [repo](https://github.com/dannysusername/StreamlitDataApp) |
 
 ---
 
