@@ -55,7 +55,7 @@
 - [X] T017 Run `npm test` and `node tests/explore.mjs`; review every screenshot by eye (desktop and phone); fix what is wrong
 - [X] T018 [P] Regenerate the home teaser preview with `hooks.py` so it includes Tamiami (`index.html`, `Portfolio.dc.html`)
 - [X] T019 [P] Update `README.md` (panel, building click, explore script)
-- [ ] T020 Commit, push the branch and `main`, deploy to Heroku, run `npm test` and `tests/explore.mjs` against production, and review the live screenshots
+- [X] T020 Commit, push the branch and `main`, deploy to Heroku, run `npm test` and `tests/explore.mjs` against production, and review the live screenshots
 
 ## Dependencies
 
