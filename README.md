@@ -28,9 +28,10 @@ A self-contained personal portfolio for Daniel Ibarra, a backend developer and c
 - **Work experience** — each job with its logo (linked to the company's LinkedIn), plus an "open to opportunities" panel.
 - **Education** — FIU and Christopher Columbus High School, each linked to its LinkedIn page.
 - **Organizations** — INIT, the student tech community at FIU, with its Ignite Program mentorship listed under it.
+- **Experience map** — a teaser on the home page (`#experience-map`) and a full interactive page at **[/map.html](https://danielibarra.com/map.html)** (see below).
 - **Contact** — email, GitHub, LinkedIn, and a downloadable résumé.
 
-The top nav collapses to a hamburger menu on screens under 900px, so it reads well on mobile.
+The top nav collapses to a hamburger menu on screens 1040px and narrower, so it reads well on mobile.
 
 ## Featured projects
 
@@ -46,6 +47,28 @@ The top nav collapses to a hamburger menu on screens under 900px, so it reads we
 | **Ask-Your-Database** | CIS 3590 class project built on IBM Research's Mellea: plain-English questions to SQL, with a benchmark | — | [repo](https://github.com/dannysusername/mellea-nl2sql-group3/tree/issue-14-benchmark) |
 | **BoxLang Expand Selection** | Pull request adding Expand Selection to the BoxLang language server | — | [PR](https://github.com/ortus-boxlang/boxlang-lsp/pull/76) |
 | **Biscayne Bay Water Quality** | Streamlit dashboard for an underwater-vehicle water-quality survey | [open](https://danielibarra.streamlit.app) | [repo](https://github.com/dannysusername/StreamlitDataApp) |
+
+## Experience map (`/map.html`)
+
+An explorable map of where I've studied, researched, taught, hacked and worked around Miami.
+
+- **Pins** at building-level coordinates from OpenStreetMap Nominatim, so each FIU building (CASE, Green Library, Innovation 1, Graham Center, PG6, Ocean Bank Convocation Center, College of Business) gets its own pin instead of stacking on the campus center. Zoomed out, FIU collapses to one `FIU MMC ×7` chip.
+- **Cards** with place, dates, role and a first-person blurb; entries in the same building share one pin (Innovation 1: CIS 3590 + INIT Build Demo Day).
+- **Category filters**, a **timeline** (◀ ▶ or ← →, plus an auto **tour**), smooth fly-to, deep links like `/map.html#shellhacks-2025`.
+- **List view**: sidebar on desktop, the default view on phones, with a LIST/MAP toggle.
+- **Learned online** callout for things with no place (Helsinki Java MOOC, AWS Academy, the BoxLang LSP PR).
+- **Privacy**: only public institutions and businesses are pinned; no home, neighborhood or family address. The tests enforce an allow-list of places.
+
+| File | What it is |
+|---|---|
+| [data/experience.js](data/experience.js) | All places, entries, categories and online items, with each coordinate's geocoding source. **Edit content here.** |
+| [map.html](map.html), [css/map.css](css/map.css), [js/map.js](js/map.js) | The page, its styles and its app code |
+| [vendor/leaflet/](vendor/leaflet/) | Leaflet 1.9.4, vendored (no CDN) |
+| [tools/build-static-list.mjs](tools/build-static-list.mjs) | After editing data or the home nav: `npm run build:map` refreshes the nav copy and the no-JS fallback list in `map.html` |
+| [tests/map.spec.mjs](tests/map.spec.mjs) | `npm test`: headless Chromium checks (zero console errors, pins, cards, filters, timeline, mobile, tile failure, privacy) and screenshots in `tests/screenshots/` |
+| [specs/001-experience-map/](specs/001-experience-map/) | The Spec Kit spec, plan, research (geocoding table), tasks |
+
+Basemap: Esri World Dark Gray Canvas (keyless; CARTO's dark tiles now need an API key). The home page hooks (nav link, teaser, nav-fit CSS) are in both `index.html` and `Portfolio.dc.html` between `experience-map` comment markers, so a re-export keeps them.
 
 ---
 

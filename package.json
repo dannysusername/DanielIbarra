@@ -5,12 +5,17 @@
   "description": "Daniel Ibarra's portfolio: a static site served on Heroku.",
   "scripts": {
     "export": "python3 ../../.claude/skills/career-sync/export_portfolio.py",
-    "start": "serve . --listen ${PORT:-5050} --no-clipboard"
+    "start": "serve . --listen ${PORT:-5050} --no-clipboard",
+    "test": "node tests/map.spec.mjs",
+    "build:map": "node tools/build-static-list.mjs"
   },
   "dependencies": {
     "serve": "^14.2.4"
   },
   "engines": {
     "node": "22.x"
+  },
+  "devDependencies": {
+    "leaflet": "^1.9.4"
   }
 }
