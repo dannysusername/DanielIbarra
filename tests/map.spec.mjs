@@ -14,7 +14,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const shots = join(root, 'tests/screenshots');
 mkdirSync(shots, { recursive: true });
 const PORT = 5077;
-const BASE = `http://localhost:${PORT}`;
+const BASE = process.env.BASE_URL || `http://localhost:${PORT}`; // e.g. BASE_URL=https://danielibarra.com npm test
 const OFFLINE_TILES = process.argv.includes('--offline-tiles');
 
 const sandbox = { window: {} };
