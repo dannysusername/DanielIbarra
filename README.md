@@ -54,11 +54,13 @@ An explorable map of where I've studied, researched, taught, hacked and worked a
 
 - **3D buildings**: a tilted MapLibre GL map where every building in view is extruded, and the buildings I spent time in light up in their category color.
 - **Pins** at building-level coordinates from OpenStreetMap Nominatim, so each FIU building (CASE, Green Library, Innovation 1, Graham Center, PG6, Ocean Bank Convocation Center, College of Business) gets its own pin instead of stacking on the campus center. Zoomed out, FIU collapses to one `FIU MMC ×7` chip.
-- **Cards** with place, dates, role and a first-person blurb; entries in the same building share one pin (Innovation 1: CIS 3590 + INIT Build Demo Day).
+- **Info panel** with place, dates, role and a first-person blurb. It docks to the top left on desktop and slides up as a bottom sheet on phones, so it never covers the building or blocks dragging, rotating or zooming. The camera frames the building beside the panel. Entries in the same building share one pin (Innovation 1: CIS 3590 + INIT Build Demo Day).
+- **Click a lit building** to open its panel, same as clicking its pin.
 - **Category filters**, a **timeline** (◀ ▶ or ← →, plus an auto **tour**), smooth fly-to, deep links like `/map.html#shellhacks-2025`.
 - **List view**: sidebar on desktop, the default view on phones, with a LIST/MAP toggle.
 - **Learned online** list for things with no place (Helsinki Java MOOC, AWS Academy).
-- **Christopher Columbus High School** (2016 to 2020) with GPA, SAT, Bright Futures and swim results.
+- **Christopher Columbus High School** (2016 to 2020) with GPA, SAT, Bright Futures and swim results, plus **MACM** club swimming at the Tamiami Park pool next to FIU.
+- **Pin positions checked on satellite imagery** (Esri World Imagery) for every place; see `specs/003-map-fixes-real-use/research.md`.
 - **Privacy**: only public institutions and businesses are pinned; no home, neighborhood or family address. The tests enforce an allow-list of places.
 
 | File | What it is |
@@ -69,7 +71,8 @@ An explorable map of where I've studied, researched, taught, hacked and worked a
 | [vendor/maplibre/](vendor/maplibre/) | MapLibre GL 5, vendored (no CDN) |
 | [tools/build-static-list.mjs](tools/build-static-list.mjs) | After editing data or the home nav: `npm run build:map` refreshes the nav copy and the no-JS fallback list in `map.html` |
 | [tests/map.spec.mjs](tests/map.spec.mjs) | `npm test`: headless Chromium checks (zero console errors, 3D layers, pins, cards, filters, timeline, mobile, map failure, privacy, writing voice) and screenshots in `tests/screenshots/` |
-| [specs/001-experience-map/](specs/001-experience-map/), [specs/002-map-3d-plain-voice/](specs/002-map-3d-plain-voice/) | Spec Kit specs, plans, research and tasks |
+| [tests/explore.mjs](tests/explore.mjs) | `node tests/explore.mjs`: a scripted visitor session in 3D (click every pin, drag, rotate, zoom and tilt with the panel open, timeline, tour, phone sheet) that checks pins stay on their buildings and saves `tests/screenshots/explore-*.png` to look at |
+| [specs/001-experience-map/](specs/001-experience-map/), [specs/002-map-3d-plain-voice/](specs/002-map-3d-plain-voice/), [specs/003-map-fixes-real-use/](specs/003-map-fixes-real-use/) | Spec Kit specs, plans, research and tasks |
 
 Basemap: OpenFreeMap `dark` vector style (keyless), recolored in `js/map.js`. Without WebGL the page falls back to the list. The home page hooks (nav link, teaser, nav-fit CSS) are in both `index.html` and `Portfolio.dc.html` between `experience-map` comment markers, so a re-export keeps them.
 

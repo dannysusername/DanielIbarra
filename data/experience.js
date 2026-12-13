@@ -226,8 +226,8 @@ window.EXPERIENCE_DATA = {
       id: "riviera",
       name: "Riviera Country Club",
       area: "1155 Blue Rd, Coral Gables, FL",
-      lat: 25.7269764, lon: -80.2744078,
-      geo: "Nominatim '1155 Blue Rd, Coral Gables, FL 33146' → address point",
+      lat: 25.727893, lon: -80.27484,
+      geo: "Nominatim '1155 Blue Rd' gave a point on Blue Rd; moved onto the club pool (OSM way 989698897), checked on Esri satellite imagery",
       campus: null,
       experiences: [
         {
@@ -264,8 +264,8 @@ window.EXPERIENCE_DATA = {
       id: "orangetheory",
       name: "Orangetheory Fitness · Bird Road",
       area: "7396 SW 40th St (Bird Rd), Miami, FL",
-      lat: 25.7329764, lon: -80.3148645,
-      geo: "Nominatim '7396 SW 40th St, Miami, FL 33155' (address of the 'Bird Road' studio) → address point, Palmetto side of Bird Rd",
+      lat: 25.7325226, lon: -80.3147442,
+      geo: "7396 SW 40th St is on the south side of Bird Rd, just east of SW 74th Ave next to IHOP (7376). Pin on the west end of the Bird 74 Plaza retail strip, OSM way 435584288, checked on Esri satellite imagery",
       campus: null,
       experiences: [
         {
@@ -283,8 +283,8 @@ window.EXPERIENCE_DATA = {
       id: "columbus",
       name: "Christopher Columbus High School",
       area: "3000 SW 87th Ave, Miami, FL",
-      lat: 25.7407261, lon: -80.3364759,
-      geo: "Nominatim 'Christopher Columbus High School, Miami' → OSM node 358729811 (25.7412541,-80.3360468); pin moved to the main school building, OSM way 435807717",
+      lat: 25.7418854, lon: -80.3383868,
+      geo: "Apple Maps place point (25.74155,-80.33858) and Esri satellite imagery: Columbus buildings beside the COLUMBUS EXPLORERS field, OSM ways 264127052 and 640548563. The block also holds St. Brendan High School (north) and St. Brendan Church and school (south row), which are not highlighted",
       campus: null,
       experiences: [
         {
@@ -294,8 +294,28 @@ window.EXPERIENCE_DATA = {
           category: "highschool",
           start: "2016-08", end: "2020-05",
           dates: "Aug 2016 – May 2020",
-          blurb: "I took computer science electives here, which is where I was introduced to programming. I swam competitively for MACM (Metro Aquatic Club of Miami) and for Columbus. I also did community service with Blue Missions, including trips to the Dominican Republic.",
+          blurb: "I took computer science electives here, which is where I was introduced to programming. I swam for Columbus and did community service with Blue Missions, including trips to the Dominican Republic.",
           facts: ["3.5 GPA", "SAT 1210", "Bright Futures Medallion Scholarship, used at FIU", "District champions multiple years in a row", "State qualifier, top 10 at Regionals", "100+ service hours with Blue Missions"],
+          links: [{ label: "Swim rankings", href: "https://www.swimcloud.com/swimmer/532283/rankings/" }]
+        }
+      ]
+    },
+    {
+      id: "tamiami-pool",
+      name: "Tamiami Park Pool",
+      area: "Tamiami Park · 11201 SW 24th St, Miami, FL",
+      lat: 25.7483442, lon: -80.377089,
+      geo: "OSM pool way 112775390 in Tamiami Regional Park, south of FIU's stadium; bathhouse OSM way 435516652. Checked on Esri satellite imagery",
+      campus: null,
+      experiences: [
+        {
+          id: "macm-swim",
+          title: "Metro Aquatic Club of Miami (MACM)",
+          role: "Competitive swimmer",
+          category: "highschool",
+          start: "2016-08", end: "2020-05",
+          dates: "2016 – 2020",
+          blurb: "I swam for MACM at the Tamiami Park pool, right next to FIU. I trained with the club during high school on top of my season with Columbus. I learned how to manage my time between school and practice.",
           links: [{ label: "Swim rankings", href: "https://www.swimcloud.com/swimmer/532283/rankings/" }]
         }
       ]

@@ -32,10 +32,10 @@ function metres(a, b) {
 }
 
 // ---------- data checks (no browser) ----------
-const allowed = ['case', 'green-library', 'innovation-1', 'graham-center', 'pg6', 'ocean-bank', 'business', 'pinecrest-prep', 'ktmb', 'riviera', 'milams', 'orangetheory', 'columbus'];
+const allowed = ['case', 'green-library', 'innovation-1', 'graham-center', 'pg6', 'ocean-bank', 'business', 'pinecrest-prep', 'ktmb', 'riviera', 'milams', 'orangetheory', 'columbus', 'tamiami-pool'];
 ok(JSON.stringify(DATA.places.map((p) => p.id).sort()) === JSON.stringify([...allowed].sort()), 'place ids equal the privacy allow-list');
 const exps = DATA.places.flatMap((p) => p.experiences);
-ok(DATA.places.length === 13 && exps.length === 14 && DATA.online.length === 3, '13 places, 14 experiences, 3 online items');
+ok(DATA.places.length === 14 && exps.length === 15 && DATA.online.length === 3, '14 places, 15 experiences, 3 online items');
 ok(new Set(exps.map((e) => e.id)).size === exps.length, 'experience ids unique');
 const cats = new Set(DATA.categories.map((c) => c.id));
 ok(exps.every((e) => cats.has(e.category)), 'every experience has a valid category');
@@ -48,7 +48,20 @@ ok(minGap > 100, `FIU buildings at least 100 m apart (min ${Math.round(minGap)} 
 ok(DATA.places.every((p) => metres([p.lat, p.lon], [25.910, -80.139]) > 2000), 'nothing at FIU Biscayne Bay Campus');
 const grouped = DATA.places.find((p) => p.id === 'innovation-1');
 ok(grouped.experiences.map((e) => e.id).join() === 'cis-3590,init-build', 'Innovation 1 groups CIS 3590 + INIT Build');
+const FP = (() => { const sb = { window: {} }; vm.runInNewContext(readFileSync(join(root, 'data/footprints.js'), 'utf8'), sb); return sb.window.EXPERIENCE_FOOTPRINTS; })();
+function inRing(x, y, ring) { let c = false; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) { const [x1, y1] = ring[i], [x2, y2] = ring[j]; if ((y1 > y) !== (y2 > y) && x < (x2 - x1) * (y - y1) / (y2 - y1) + x1) c = !c; } return c; }
+function nearOutline(p) {
+  const fs = FP.features.filter((f) => f.properties.place === p.id);
+  if (!fs.length) return true; // pin-only places (KTMB)
+  return fs.some((f) => { const ring = f.geometry.coordinates[0]; return inRing(p.lon, p.lat, ring) || ring.some(([x, y]) => metres([p.lat, p.lon], [y, x]) < 15); });
+}
+ok(DATA.places.every(nearOutline), 'every pin is on or within 15 m of its highlighted building' + DATA.places.filter((p) => !nearOutline(p)).map((p) => ' ' + p.id).join(''));
+const stBrendan = ['way/435807717', 'way/264127005', 'way/264127001', 'way/264127004', 'way/264127007', 'way/972097806', 'way/972097807', 'way/972097808', 'way/972097809', 'way/972097810'];
+ok(!FP.features.some((f) => stBrendan.includes(f.properties.osm)), 'no St. Brendan church or school building is highlighted');
+const tam = DATA.places.find((p) => p.id === 'tamiami-pool');
+ok(tam && /Metro Aquatic Club of Miami/.test(tam.experiences[0].title) && metres([tam.lat, tam.lon], [25.74834, -80.37709]) < 30, 'MACM entry is at the Tamiami Park pool');
 const hs = DATA.places.find((p) => p.id === 'columbus');
+ok(metres([hs.lat, hs.lon], [25.74155, -80.33858]) < 60 && metres([hs.lat, hs.lon], [25.7407, -80.33653]) > 150, 'Columbus pin is by the Explorers field, not on St. Brendan Church');
 ok(hs && hs.experiences[0].category === 'highschool' && /1210/.test(hs.experiences[0].facts.join()) && /Medallion/.test(hs.experiences[0].facts.join()), 'Columbus High School entry with SAT and Bright Futures');
 ok(!/charter (?:company|operator) (?:named|called)/i.test(JSON.stringify(DATA)), 'charter company stays unnamed');
 
@@ -86,6 +99,12 @@ async function newPage(opts = {}) {
 }
 // tile failures from an offline sandbox are network noise, not page bugs; record them separately
 const isTileNoise = (t) => /Failed to load resource/.test(t) && (OFFLINE_TILES || /net::ERR/.test(t));
+const pinDrift = (page) => page.evaluate(() => {
+  const m = window.__xm.map, r = m.getContainer().getBoundingClientRect(), D = window.EXPERIENCE_DATA.places;
+  let worst = 0;
+  document.querySelectorAll('.xm-pin').forEach((n) => { const p = D.find((q) => q.id === n.dataset.place), pt = m.project([p.lon, p.lat]), b = n.getBoundingClientRect(); worst = Math.max(worst, Math.hypot(b.x + b.width / 2 - r.x - pt.x, b.y + b.height / 2 - r.y - pt.y)); });
+  return Math.round(worst * 10) / 10;
+});
 const mapReady = (page) => page.waitForFunction(() => window.__xm && window.__xm.ready, null, { timeout: 30000 }).catch(() => {});
 
 try {
@@ -122,10 +141,13 @@ try {
     await mapReady(page);
     await wait(800);
     ok(await page.locator('.xm-static').count() === 0, 'map: static fallback replaced by app');
-    ok(await page.locator('.xm-pin').count() === 6, 'map: 6 off-campus pins at overview zoom');
+    ok(await page.locator('.xm-pin').count() === 7, 'map: 7 off-campus pins at overview zoom');
+    ok((await pinDrift(page)) <= 2, `map: overview pins sit on their coordinates (drift ${await pinDrift(page)}px)`);
+    const chipBox = await page.locator('.xm-campus').boundingBox(), tamBox = await page.locator('.xm-pin[data-place="tamiami-pool"]').boundingBox();
+    ok(!(tamBox.x < chipBox.x + chipBox.width && tamBox.x + tamBox.width > chipBox.x && tamBox.y < chipBox.y + chipBox.height && tamBox.y + tamBox.height > chipBox.y), 'map: FIU chip does not cover the Tamiami pin');
     ok(await page.locator('.xm-campus').count() === 1, 'map: FIU campus chip at overview zoom');
     ok(await page.locator('.xm-online__list li').count() === 3, 'map: learned-online callout lists 3 items');
-    ok(await page.locator('.xm-dot').count() === 14, 'map: timeline has 14 stops');
+    ok(await page.locator('.xm-dot').count() === 15, 'map: timeline has 15 stops');
     ok(await page.locator('.xm-chip[data-cat]').count() === 9, 'map: 9 category chips');
     ok(await page.evaluate(() => { const m = window.__xm.map; return !!(m.getLayer('xm-3d') && m.getLayer('xm-fp')) && m.getLayer('xm-3d').type === 'fill-extrusion'; }), 'map: 3D building layers present');
     const ui = await page.evaluate(() => document.querySelector('.xm-side').innerText + ' ' + document.querySelector('.xm-timeline').innerText);
@@ -134,7 +156,8 @@ try {
 
     await page.locator('.xm-campus').click();
     await wait(3500);
-    ok(await page.locator('.xm-pin').count() === 13, 'map: campus click shows all 13 pins (7 FIU separate)');
+    ok(await page.locator('.xm-pin').count() === 14, 'map: campus click shows all 14 pins (7 FIU separate)');
+    ok((await pinDrift(page)) <= 2, `map: campus pins sit on their buildings (drift ${await pinDrift(page)}px)`);
     ok(await page.evaluate(() => window.__xm.map.getPitch()) > 20, 'map: campus view is tilted (3D)');
     const boxes = await page.$$eval('.xm-pin', (els) => els.map((e) => e.getBoundingClientRect()).map((r) => [r.x, r.y]));
     let overlap = false;
@@ -184,7 +207,7 @@ try {
     ok(await page.locator('#xm-status').isVisible() && /No categories/.test(await page.locator('#xm-status').textContent()), 'map: empty-state message when all filters off');
     await page.locator('#xm-all').click();
     await wait(1400);
-    ok(await page.locator('.xm-dot').count() === 14, 'map: ALL restores every stop');
+    ok(await page.locator('.xm-dot').count() === 15, 'map: ALL restores every stop');
 
     // timeline keyboard
     await page.locator('body').click({ position: { x: 5, y: 300 } });
@@ -194,8 +217,8 @@ try {
     ok(/Christopher Columbus High School/.test(await page.locator('.xm-card').textContent().catch(() => '')), 'map: timeline step opens the card');
     await page.keyboard.press('ArrowRight');
     await wait(3000);
-    ok(await page.locator('.xm-dot.is-active').getAttribute('data-id') === 'riviera-lifeguard', 'map: → then Riviera (2020)');
-    ok(page.url().endsWith('#riviera-lifeguard'), 'map: hash follows the selection');
+    ok(await page.locator('.xm-dot.is-active').getAttribute('data-id') === 'macm-swim', 'map: → then MACM (2016)');
+    ok(page.url().endsWith('#macm-swim'), 'map: hash follows the selection');
     await page.locator('#xm-prev').click();
     await wait(3000);
     ok(await page.locator('.xm-dot.is-active').getAttribute('data-id') === 'columbus-hs', 'map: ◀ goes back');
@@ -215,6 +238,45 @@ try {
     await page.keyboard.press('Enter');
     await wait(3500);
     ok(await page.locator('.xm-card').count() === 1, 'map: Enter on a focused pin opens its card');
+
+    // panel stays out of the way: drag and wheel move the map, no text selected, one panel on rapid clicks
+    await page.locator('#xm-reset').click(); await wait(2000);
+    await page.locator('.xm-campus').click(); await wait(2800);
+    await page.locator('.xm-pin[data-place="ocean-bank"]').click(); await wait(1800);
+    const c0 = await page.evaluate(() => window.__xm.map.getCenter().toArray());
+    await page.mouse.move(1050, 450); await page.mouse.down(); await page.mouse.move(850, 400, { steps: 12 }); await page.mouse.up(); await wait(600);
+    const c1 = await page.evaluate(() => window.__xm.map.getCenter().toArray());
+    ok(c0[0] !== c1[0] && await page.locator('#xm-card').isVisible(), 'panel open: drag pans the map and the panel stays');
+    ok(await page.evaluate(() => String(getSelection()).length === 0), 'panel open: dragging selects no text');
+    const z0 = await page.evaluate(() => window.__xm.map.getZoom());
+    await page.mouse.move(1050, 450); for (let i = 0; i < 3; i++) { await page.mouse.wheel(0, -300); await wait(120); } await wait(900);
+    ok(await page.evaluate(() => window.__xm.map.getZoom()) > z0 + 0.2, 'panel open: wheel zooms the map');
+    ok((await pinDrift(page)) <= 2, 'panel open: pins still on their coordinates after drag and zoom');
+    const focusBefore = await page.evaluate(() => document.activeElement && document.activeElement.id);
+    await page.locator('#xm-reset').click(); await wait(1800); await page.locator('.xm-campus').click(); await wait(2800);
+    // three quick clicks while the camera is still flying; dispatched on the pin itself because a moving pin can slide under the sidebar
+    for (const id of ['case', 'pg6', 'business']) { await page.locator(`.xm-pin[data-place="${id}"]`).dispatchEvent('click'); await wait(150); }
+    await wait(2200);
+    ok(await page.locator('#xm-card:not([hidden])').count() === 1 && await page.evaluate(() => window.__xm.selected) === 'business', 'rapid pin clicks: one panel showing the last place');
+    ok(!/xm-card/.test(await page.evaluate(() => document.activeElement && document.activeElement.closest && (document.activeElement.closest('#xm-card') ? 'xm-card' : '')) || ''), 'panel does not steal keyboard focus');
+    void focusBefore;
+    await page.mouse.click(1100, 300); await wait(300); // click the map first: Esc must still work with the map focused
+    if (await page.locator('#xm-card').isHidden()) { await page.locator('.xm-pin[data-place="business"]').dispatchEvent('click'); await wait(1500); }
+    await page.locator('.maplibregl-canvas').focus();
+    await page.keyboard.press('Escape'); await wait(200);
+    ok(await page.locator('#xm-card').isHidden(), 'Esc closes the panel, even with the map focused');
+    // building click (from the campus view, where every lit building is on screen)
+    await page.locator('#xm-reset').click(); await wait(1800); await page.locator('.xm-campus').click(); await wait(2800);
+    const hit = await page.evaluate(() => {
+      const m = window.__xm.map, c = m.getCanvas().getBoundingClientRect();
+      for (let y = 80; y < c.height - 120; y += 6) for (let x = 40; x < c.width - 80; x += 6) {
+        const f = m.queryRenderedFeatures([x, y], { layers: ['xm-fp'] }), top = document.elementFromPoint(c.x + x, c.y + y);
+        if (f.length && f[0].properties.place === 'graham-center' && top && top.classList.contains('maplibregl-canvas')) return { x: c.x + x, y: c.y + y };
+      }
+      return null;
+    });
+    if (hit) { await page.mouse.click(hit.x, hit.y); await wait(1500); }
+    ok(hit && await page.evaluate(() => window.__xm.selected) === 'graham-center', 'clicking a highlighted building selects it');
 
     // privacy text checks on rendered page
     const body = (await page.content()).toLowerCase();
@@ -266,7 +328,7 @@ try {
     await page.goto(BASE + '/map.html', { waitUntil: 'load' });
     await wait(2500);
     ok(/didn't load/i.test(await page.locator('#xm-status').textContent()), 'tiles blocked: notice shown');
-    ok(await page.locator('.xm-item').count() === 14, 'tiles blocked: list still works');
+    ok(await page.locator('.xm-item').count() === 15, 'tiles blocked: list still works');
     const pageErrors = errors.filter((t) => !/Failed to load resource|ERR_FAILED/.test(t));
     ok(pageErrors.length === 0, 'tiles blocked: no script errors');
     await page.screenshot({ path: join(shots, 'map-no-tiles.png') });

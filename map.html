@@ -15,8 +15,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
 <link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin="">
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./vendor/maplibre/maplibre-gl.css?v=2">
-<link rel="stylesheet" href="./css/map.css?v=2">
+<link rel="stylesheet" href="./vendor/maplibre/maplibre-gl.css?v=3">
+<link rel="stylesheet" href="./css/map.css?v=3">
 </head>
 <body class="xm-body">
 <!-- atmosphere (same layers as the home page) -->
@@ -93,7 +93,8 @@
   <li><strong>Riviera Country Club</strong> — 1155 Blue Rd, Coral Gables, FL<ul><li>Lifeguard · Lifeguard · Aug 2020 – Aug 2022 — This was my first job. I learned about customer service, being on time and working with a team. I gained experience in maintaining a business&#39;s needs and working with managers to operate the pool smoothly. I learned how to build interpersonal relationships with club members.</li></ul></li>
   <li><strong>Milam&#39;s Markets</strong> — 5767 SW 40th St (Bird Rd), Miami, FL<ul><li>Deli counter · Deli food service worker · Oct 2022 – Mar 2023 — I worked the deli counter four days a week. I learned how to keep track of multiple orders when it got busy, close the kitchen with a five person team and train new hires.</li></ul></li>
   <li><strong>Orangetheory Fitness · Bird Road</strong> — 7396 SW 40th St (Bird Rd), Miami, FL<ul><li>Membership sales · Sales associate · Aug – Oct 2023 — I sold memberships, made outbound calls and scheduled appointments. I learned how to help customers with their requests and build relationships with them.</li></ul></li>
-  <li><strong>Christopher Columbus High School</strong> — 3000 SW 87th Ave, Miami, FL<ul><li>High school diploma · Student and competitive swimmer · Aug 2016 – May 2020 — I took computer science electives here, which is where I was introduced to programming. I swam competitively for MACM (Metro Aquatic Club of Miami) and for Columbus. I also did community service with Blue Missions, including trips to the Dominican Republic.</li></ul></li>
+  <li><strong>Christopher Columbus High School</strong> — 3000 SW 87th Ave, Miami, FL<ul><li>High school diploma · Student and competitive swimmer · Aug 2016 – May 2020 — I took computer science electives here, which is where I was introduced to programming. I swam for Columbus and did community service with Blue Missions, including trips to the Dominican Republic.</li></ul></li>
+  <li><strong>Tamiami Park Pool</strong> — Tamiami Park · 11201 SW 24th St, Miami, FL<ul><li>Metro Aquatic Club of Miami (MACM) · Competitive swimmer · 2016 – 2020 — I swam for MACM at the Tamiami Park pool, right next to FIU. I trained with the club during high school on top of my season with Columbus. I learned how to manage my time between school and practice.</li></ul></li>
   <li><strong>Java Programming I &amp; II (MOOC)</strong> — University of Helsinki · Mar – Apr 2024 (learned online)</li>
   <li><strong>AWS Academy Cloud Foundations</strong> — AWS Academy · Sep 2026 (learned online)</li>
   <li><strong>BoxLang LSP pull request</strong> — Ortus Solutions · GitHub · Fall 2026 (learned online)</li>
@@ -110,6 +111,10 @@
 
   <section class="xm-stage" aria-label="Interactive map">
     <div id="xm-map" class="xm-map" role="region" aria-label="Map of experience locations"></div>
+    <aside id="xm-card" class="xm-panel" role="region" aria-label="Place details" hidden>
+      <button type="button" class="xm-panel__close" aria-label="Close">×</button>
+      <div class="xm-panel__body"></div>
+    </aside>
     <button type="button" id="xm-reset" class="xm-reset" aria-label="Reset map view">RESET</button>
     <div id="xm-status" class="xm-status" role="status" aria-live="polite" hidden></div>
     <div class="xm-timeline" aria-label="Timeline">
@@ -126,9 +131,9 @@
 
 <noscript><p class="xm-noscript">The map needs JavaScript.</p></noscript>
 
-<script src="./vendor/maplibre/maplibre-gl.js?v=2"></script>
-<script src="./data/footprints.js?v=2"></script>
-<script src="./data/experience.js?v=2"></script>
-<script src="./js/map.js?v=2"></script>
+<script src="./vendor/maplibre/maplibre-gl.js?v=3"></script>
+<script src="./data/footprints.js?v=3"></script>
+<script src="./data/experience.js?v=3"></script>
+<script src="./js/map.js?v=3"></script>
 </body>
 </html>

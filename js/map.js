@@ -16,7 +16,7 @@
   var root = $('xm');
   var mqMobile = window.matchMedia('(max-width: 760px)');
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  var hook = window.__xm = { map: null, ready: false };
+  var hook = window.__xm = { map: null, ready: false, selected: null };
 
   /* ---------- indexes ---------- */
   var catById = {};
@@ -28,7 +28,9 @@
   });
   function sortKey(d) { return d === 'present' ? '9999-99' : d; }
   timeline.sort(function (a, b) {
-    return a.start < b.start ? -1 : a.start > b.start ? 1 : (sortKey(a.end) < sortKey(b.end) ? -1 : 1);
+    if (a.start !== b.start) return a.start < b.start ? -1 : 1;
+    if (a.end !== b.end) return sortKey(a.end) < sortKey(b.end) ? -1 : 1;
+    return a.id < b.id ? -1 : 1;
   });
 
   var enabled = {};
@@ -82,7 +84,8 @@
   }
 
   /* ---------- map ---------- */
-  var map = null, markers = {}, campusMarker = null, popup = null;
+  var map = null, markers = {}, campusMarker = null;
+  var panel = $('xm-card'), panelBody = panel.querySelector('.xm-panel__body'), cardPlace = null;
 
   function hasWebGL() {
     try {
@@ -201,6 +204,15 @@
       if (expById[initial]) setTimeout(function () { select(initial, { fly: true, hash: false }); }, 300);
     });
     map.on('zoomend', syncLayers);
+    map.on('click', 'xm-fp', function (ev) {
+      var f = ev.features && ev.features[0];
+      var p = f && placeById[f.properties.place];
+      if (!p || !placeVisible(p)) return;
+      stopTour();
+      select(firstVisibleId(p), { fly: 'soft', source: 'building' });
+    });
+    map.on('mouseenter', 'xm-fp', function () { map.getCanvas().style.cursor = 'pointer'; });
+    map.on('mouseleave', 'xm-fp', function () { map.getCanvas().style.cursor = ''; });
     map.on('dragstart', stopTour);
     map.on('wheel', stopTour);
     map.on('rotatestart', stopTour);
@@ -216,7 +228,7 @@
       btn.addEventListener('click', function (ev) {
         ev.stopPropagation();
         stopTour();
-        select(firstVisibleId(p), { fly: !mqMobile.matches && map.getPitch() < 20 ? true : 'soft', source: 'pin' });
+        select(firstVisibleId(p), { fly: map.getZoom() < 15 ? true : 'soft', source: 'pin' });
       });
       markers[p.id] = new maplibregl.Marker({ element: btn, anchor: 'center' }).setLngLat([p.lon, p.lat]);
     });
@@ -225,7 +237,7 @@
       el('span', { class: 'xm-campus__chip' }, ['FIU MMC ', el('b', { text: '×' + fiuCount })])
     ]);
     chip.addEventListener('click', function (ev) { ev.stopPropagation(); stopTour(); flyToCampus(); });
-    campusMarker = new maplibregl.Marker({ element: chip, anchor: 'center' }).setLngLat([DATA.campus.lon, DATA.campus.lat]);
+    campusMarker = new maplibregl.Marker({ element: chip, anchor: 'bottom', offset: [0, -4] }).setLngLat([DATA.campus.lon, DATA.campus.lat]);
   }
 
   function firstVisibleId(p) { var v = visibleExps(p); return (v[0] || p.experiences[0]).id; }
@@ -254,7 +266,8 @@
       if (p.campus === 'fiu-mmc' && vis) campusVisible++;
       var show = vis && (p.campus !== 'fiu-mmc' || showCampusPins);
       if (show && !shown[p.id]) { markers[p.id].addTo(map); shown[p.id] = true; }
-      else if (!show && shown[p.id]) { markers[p.id].remove(); shown[p.id] = false; if (popup && popup._xmPlace === p.id) closeCard(); }
+      else if (!show && shown[p.id]) { markers[p.id].remove(); shown[p.id] = false; }
+      if (!vis && cardPlace === p.id) closeCard();
       if (show) decorateMarker(p);
     });
     var chipOn = !showCampusPins && campusVisible > 0;
@@ -267,6 +280,15 @@
 
   function fitPadding() {
     return mqMobile.matches ? { top: 60, bottom: 160, left: 40, right: 60 } : { top: 90, bottom: 140, left: 80, right: 110 };
+  }
+  // Padding that keeps the focused building out from under the open panel and the timeline.
+  function focusPadding() {
+    var tl = document.querySelector('.xm-timeline').offsetHeight;
+    var open = !panel.hidden;
+    if (mqMobile.matches) {
+      return { top: 50, left: 30, right: 50, bottom: (open ? panel.offsetHeight + 16 : 0) + tl + 24 };
+    }
+    return { top: 60, right: 70, bottom: tl + 30, left: open ? panel.offsetWidth + 40 : 70 };
   }
   function overviewBounds() {
     var b = null;
@@ -285,7 +307,7 @@
     if (!map) return;
     var cam = map.cameraForBounds(overviewBounds(), { padding: fitPadding(), maxZoom: 15, pitch: 40, bearing: 0 });
     if (!cam) return;
-    moveCamera({ center: cam.center, zoom: cam.zoom - 0.3, pitch: 40, bearing: 0, duration: 1600 });
+    moveCamera({ center: cam.center, zoom: cam.zoom - 0.3, pitch: 40, bearing: 0, padding: fitPadding(), duration: 1600 });
   }
   function flyToCampus() {
     var pts = DATA.places.filter(function (p) { return p.campus === 'fiu-mmc' && placeVisible(p); });
@@ -294,7 +316,7 @@
     pts.forEach(function (p) { b[0][0] = Math.min(b[0][0], p.lon); b[0][1] = Math.min(b[0][1], p.lat); b[1][0] = Math.max(b[1][0], p.lon); b[1][1] = Math.max(b[1][1], p.lat); });
     var cam = map.cameraForBounds(b, { padding: fitPadding(), maxZoom: 16.4, pitch: PITCH, bearing: -20 });
     if (!cam) return;
-    moveCamera({ center: cam.center, zoom: Math.min(cam.zoom, 16.4), pitch: PITCH, bearing: -20, duration: 2200 });
+    moveCamera({ center: cam.center, zoom: Math.min(cam.zoom, 16.4), pitch: PITCH, bearing: -20, padding: fitPadding(), duration: 2200 });
   }
 
   /* ---------- card ---------- */
@@ -329,25 +351,26 @@
       }
       return el('section', { class: 'xm-card__exp' + (e.id === focusId ? ' is-focus' : ''), style: catStyle(e.category), 'data-id': e.id }, kids);
     });
-    return el('div', { class: 'xm-card', role: 'dialog', 'aria-label': place.name }, [head].concat(body));
+    return el('div', { class: 'xm-card' }, [head].concat(body));
   }
 
   function closeCard() {
-    if (popup) { var p = popup; popup = null; p.remove(); }
+    if (!cardPlace) return;
+    cardPlace = hook.selected = null;
+    panel.hidden = true;
+    panelBody.textContent = '';
+    setActiveMarker(null);
   }
   function openCard(place, focusId) {
-    if (!map) return;
-    closeCard();
     var card = buildCard(place, focusId);
-    popup = new maplibregl.Popup({ className: 'xm-popup', maxWidth: 'none', offset: 18, closeButton: true, closeOnClick: false, focusAfterOpen: false })
-      .setLngLat([place.lon, place.lat]).setDOMContent(card).addTo(map);
-    popup._xmPlace = place.id;
-    var mine = popup;
-    popup.on('close', function () {
-      if (popup === mine) { popup = null; setActiveMarker(null); }
-    });
+    panelBody.textContent = '';
+    panelBody.appendChild(card);
+    panel.setAttribute('aria-label', place.name);
+    panel.hidden = false;
+    cardPlace = hook.selected = place.id;
+    panelBody.scrollTop = 0;
     var focus = card.querySelector('.is-focus');
-    if (focus && focus.previousElementSibling && focus.previousElementSibling.classList.contains('xm-card__exp')) card.scrollTop = focus.offsetTop - 8;
+    if (focus && focus.previousElementSibling && focus.previousElementSibling.classList.contains('xm-card__exp')) panelBody.scrollTop = focus.offsetTop - 8;
   }
 
   function setActiveMarker(place) {
@@ -370,25 +393,23 @@
     if (!map) return;
     if (mqMobile.matches && root.getAttribute('data-view') !== 'map') setView('map');
     setActiveMarker(place);
-    if (opts.fly === false) { openCard(place, id); return; }
-    flyToPlace(place, opts.fly === 'soft', function () { syncLayers(); openCard(place, id); });
+    openCard(place, id);
+    if (opts.fly === false) return;
+    flyToPlace(place, opts.fly === 'soft');
   }
 
-  function flyToPlace(place, soft, done) {
-    closeCard();
+  function flyToPlace(place, soft) {
     var targetZoom = place.campus === 'fiu-mmc' ? 17 : place.id === 'ktmb' ? 14.6 : 16.4;
-    var h = map.getContainer().clientHeight;
     var opts = {
       center: [place.lon, place.lat],
       zoom: soft ? Math.max(map.getZoom(), targetZoom - 0.4) : targetZoom,
       pitch: PITCH,
       bearing: soft ? map.getBearing() : -18,
-      offset: [0, Math.round(h * (mqMobile.matches ? 0.2 : 0.17))]
+      padding: focusPadding()
     };
+    if (reduceMotion.matches) { map.jumpTo(opts); syncLayers(); return; }
     var dist = map.getCenter().distanceTo(new maplibregl.LngLat(place.lon, place.lat));
-    if (reduceMotion.matches) { map.jumpTo(opts); done(); return; }
-    opts.duration = dist > 12000 ? 2600 : dist > 1500 ? 2000 : 1200;
-    map.once('moveend', done);
+    opts.duration = dist > 12000 ? 2600 : dist > 1500 ? 2000 : 1100;
     map.flyTo(Object.assign({ essential: false, curve: 1.3 }, opts));
   }
 
@@ -579,6 +600,7 @@
     markActive();
     resetView();
   });
+  panel.querySelector('.xm-panel__close').addEventListener('click', function () { stopTour(); closeCard(); });
   $('xm-view-list').addEventListener('click', function () { stopTour(); setView('list'); });
   $('xm-view-map').addEventListener('click', function () { setView('map'); });
 
@@ -586,10 +608,10 @@
     if (ev.altKey || ev.ctrlKey || ev.metaKey) return;
     var t = ev.target;
     if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+    if (ev.key === 'Escape') { stopTour(); closeCard(); return; }
     if (map && t && t.classList && t.classList.contains('maplibregl-canvas')) return; // map pans with arrows when focused
     if (ev.key === 'ArrowRight') { ev.preventDefault(); stopTour(); step(1); }
     else if (ev.key === 'ArrowLeft') { ev.preventDefault(); stopTour(); step(-1); }
-    else if (ev.key === 'Escape') { stopTour(); closeCard(); }
   });
 
   var onMq = function () {
