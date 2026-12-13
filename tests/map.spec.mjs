@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Browser checks for the experience map and the home page hooks.
-// Usage: npm test   (starts `serve` on :5077, runs Chromium via Playwright, writes tests/screenshots/)
+// Usage: npm test   (starts `serve` on :5077, runs Chromium via Playwright with software WebGL, writes tests/screenshots/)
 import { spawn } from 'node:child_process';
 import { mkdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -32,10 +32,10 @@ function metres(a, b) {
 }
 
 // ---------- data checks (no browser) ----------
-const allowed = ['case', 'green-library', 'innovation-1', 'graham-center', 'pg6', 'ocean-bank', 'business', 'pinecrest-prep', 'ktmb', 'riviera', 'milams', 'orangetheory'];
+const allowed = ['case', 'green-library', 'innovation-1', 'graham-center', 'pg6', 'ocean-bank', 'business', 'pinecrest-prep', 'ktmb', 'riviera', 'milams', 'orangetheory', 'columbus'];
 ok(JSON.stringify(DATA.places.map((p) => p.id).sort()) === JSON.stringify([...allowed].sort()), 'place ids equal the privacy allow-list');
 const exps = DATA.places.flatMap((p) => p.experiences);
-ok(DATA.places.length === 12 && exps.length === 13 && DATA.online.length === 3, '12 places, 13 experiences, 3 online items');
+ok(DATA.places.length === 13 && exps.length === 14 && DATA.online.length === 3, '13 places, 14 experiences, 3 online items');
 ok(new Set(exps.map((e) => e.id)).size === exps.length, 'experience ids unique');
 const cats = new Set(DATA.categories.map((c) => c.id));
 ok(exps.every((e) => cats.has(e.category)), 'every experience has a valid category');
@@ -48,16 +48,36 @@ ok(minGap > 100, `FIU buildings at least 100 m apart (min ${Math.round(minGap)} 
 ok(DATA.places.every((p) => metres([p.lat, p.lon], [25.910, -80.139]) > 2000), 'nothing at FIU Biscayne Bay Campus');
 const grouped = DATA.places.find((p) => p.id === 'innovation-1');
 ok(grouped.experiences.map((e) => e.id).join() === 'cis-3590,init-build', 'Innovation 1 groups CIS 3590 + INIT Build');
+const hs = DATA.places.find((p) => p.id === 'columbus');
+ok(hs && hs.experiences[0].category === 'highschool' && /1210/.test(hs.experiences[0].facts.join()) && /Medallion/.test(hs.experiences[0].facts.join()), 'Columbus High School entry with SAT and Bright Futures');
+ok(!/charter (?:company|operator) (?:named|called)/i.test(JSON.stringify(DATA)), 'charter company stays unnamed');
+
+// ---------- voice checks (ported from tailor-application/assets/voicecheck.py) ----------
+const VOICE = [
+  ['dash', /—|–| -- /],
+  ['not-X-but-Y', /\bnot (?:just |only |merely )?[^.;]{1,40}?,? (?:but|it'?s|it was|rather)\b|\bisn'?t just\b|\brather than\b/i],
+  ['ai-word', /\b(?:delve|leverag\w*|spearhead\w*|passionate|thrilled|robust|seamless\w*|tapestry|testament|pivotal|foster\w*|synerg\w*|cutting[- ]edge|innovative|showcas\w*|underscor\w*|navigat\w* the|landscape|realm|journey|meticulous\w*|honed|unwavering|invaluable|resonat\w*|keen|harness\w*|elevat\w*|streamlin\w*|empower\w*|dynamic|intricac\w*|multifaceted|vibrant|commitment to excellence|deeply)\b/i],
+  ['cliche', /meaningful impact|hit the ground running|unique blend|valuable asset|strong foundation|proven track record|make a difference|bring to the table|fast-paced/i],
+  ['aphorism', /(?:^|\.\s)(?:That(?:'s| is)|This is) (?:why|what|the (?:habit|kind|mindset))/],
+  ['crafted', /where \w+ meets \w+|has always (?:been|fascinated)|ever since I was|from a young age|staying calm|owning a responsibility/i],
+];
+const prose = [];
+for (const e of exps) { prose.push(e.blurb, e.role, ...(e.facts || [])); }
+for (const o of DATA.online) prose.push(o.title, o.note || '');
+const hits = [];
+for (const t of prose) for (const [name, re] of VOICE) { const m = t && t.match(re); if (m) hits.push(`[${name}] "${m[0]}" in "${t.slice(0, 50)}"`); }
+ok(hits.length === 0, 'voice: no AI tells in blurbs, roles and facts' + (hits.length ? ' → ' + hits.join(' | ') : ''));
+ok(exps.every((e) => /\bI\b/.test(e.blurb)), 'voice: every blurb is first person');
 
 // ---------- server ----------
 const server = spawn(join(root, 'node_modules/.bin/serve'), ['.', '--listen', String(PORT), '--no-clipboard'], { cwd: root, stdio: 'ignore' });
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 for (let i = 0; i < 50; i++) { try { const r = await fetch(BASE + '/map.html'); if (r.ok) break; } catch { /* not up yet */ } await wait(200); }
 
-const browser = await chromium.launch();
+const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 async function newPage(opts = {}) {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1, ...opts });
-  if (OFFLINE_TILES || opts.blockTiles) await ctx.route(/arcgisonline\.com/, (r) => r.abort());
+  if (OFFLINE_TILES || opts.blockTiles) await ctx.route(/openfreemap\.org/, (r) => r.abort());
   const page = await ctx.newPage();
   const errors = [];
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
@@ -66,6 +86,7 @@ async function newPage(opts = {}) {
 }
 // tile failures from an offline sandbox are network noise, not page bugs; record them separately
 const isTileNoise = (t) => /Failed to load resource/.test(t) && (OFFLINE_TILES || /net::ERR/.test(t));
+const mapReady = (page) => page.waitForFunction(() => window.__xm && window.__xm.ready, null, { timeout: 30000 }).catch(() => {});
 
 try {
   // ---------- home page ----------
@@ -97,19 +118,24 @@ try {
   // ---------- map page, desktop ----------
   {
     const { ctx, page, errors } = await newPage();
-    await page.goto(BASE + '/map.html', { waitUntil: 'networkidle' });
+    await page.goto(BASE + '/map.html', { waitUntil: 'load' });
+    await mapReady(page);
     await wait(800);
     ok(await page.locator('.xm-static').count() === 0, 'map: static fallback replaced by app');
-    ok(await page.locator('.xm-pin').count() === 5, 'map: 5 off-campus pins at overview zoom');
+    ok(await page.locator('.xm-pin').count() === 6, 'map: 6 off-campus pins at overview zoom');
     ok(await page.locator('.xm-campus').count() === 1, 'map: FIU campus chip at overview zoom');
     ok(await page.locator('.xm-online__list li').count() === 3, 'map: learned-online callout lists 3 items');
-    ok(await page.locator('.xm-dot').count() === 13, 'map: timeline has 13 stops');
-    ok(await page.locator('.xm-chip[data-cat]').count() === 8, 'map: 8 category chips');
+    ok(await page.locator('.xm-dot').count() === 14, 'map: timeline has 14 stops');
+    ok(await page.locator('.xm-chip[data-cat]').count() === 9, 'map: 9 category chips');
+    ok(await page.evaluate(() => { const m = window.__xm.map; return !!(m.getLayer('xm-3d') && m.getLayer('xm-fp')) && m.getLayer('xm-3d').type === 'fill-extrusion'; }), 'map: 3D building layers present');
+    const ui = await page.evaluate(() => document.querySelector('.xm-side').innerText + ' ' + document.querySelector('.xm-timeline').innerText);
+    ok(!/browser tab|use ← →|\/\/ FILTER|\/\/ PLACES|0x7B/.test(ui), 'map: extra UI text removed');
     await page.screenshot({ path: join(shots, 'map-desktop.png') });
 
     await page.locator('.xm-campus').click();
-    await wait(2200);
-    ok(await page.locator('.xm-pin').count() === 12, 'map: campus click shows all 12 pins (7 FIU separate)');
+    await wait(3500);
+    ok(await page.locator('.xm-pin').count() === 13, 'map: campus click shows all 13 pins (7 FIU separate)');
+    ok(await page.evaluate(() => window.__xm.map.getPitch()) > 20, 'map: campus view is tilted (3D)');
     const boxes = await page.$$eval('.xm-pin', (els) => els.map((e) => e.getBoundingClientRect()).map((r) => [r.x, r.y]));
     let overlap = false;
     for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) if (Math.abs(boxes[i][0] - boxes[j][0]) < 16 && Math.abs(boxes[i][1] - boxes[j][1]) < 16) overlap = true;
@@ -120,7 +146,7 @@ try {
     const inv = page.locator('.xm-pin', { has: page.locator('.xm-pin__badge') });
     ok(await inv.count() === 1 && (await inv.locator('.xm-pin__badge').textContent()) === '2', 'map: Innovation 1 pin shows a "2" badge');
     await inv.click();
-    await wait(400);
+    await wait(1500);
     const card = page.locator('.xm-card');
     ok(await card.locator('.xm-card__exp').count() === 2, 'map: Innovation 1 card lists 2 experiences');
     const ctext = await card.textContent();
@@ -128,14 +154,16 @@ try {
     await page.screenshot({ path: join(shots, 'map-card-grouped.png') });
 
     // Green Library card with certificates
-    await page.goto(BASE + '/map.html#green-library', { waitUntil: 'networkidle' });
-    await wait(2600);
+    await page.goto(BASE + '/map.html#green-library', { waitUntil: 'load' });
+    await mapReady(page);
+    await wait(3000);
     const g = await page.locator('.xm-card').textContent();
     ok(/Steven & Dorothea Green Library/.test(g) && /Technical Principles/.test(g) && /Applications/.test(g) && /Dec 2022/.test(g) && /May 2023/.test(g), 'map: deep link opens Green Library card with both certificates');
 
     // deep link
-    await page.goto(BASE + '/map.html#shellhacks-2025', { waitUntil: 'networkidle' });
-    await wait(2600);
+    await page.goto(BASE + '/map.html#shellhacks-2025', { waitUntil: 'load' });
+    await mapReady(page);
+    await wait(3000);
     const s = await page.locator('.xm-card').textContent().catch(() => '');
     ok(/Ernest R. Graham Center/.test(s) && /RapidAid/.test(s), 'map: #shellhacks-2025 opens the Graham Center card');
     ok(await page.locator('.xm-dot.is-active[data-id="shellhacks-2025"]').count() === 1, 'map: timeline marks the deep-linked stop');
@@ -144,7 +172,7 @@ try {
     // filters
     await page.locator('#xm-reset').click();
     await wait(1400);
-    for (const c of ['research', 'study', 'opensource', 'project', 'hackathon', 'teaching', 'career']) await page.locator(`.xm-chip[data-cat="${c}"]`).click();
+    for (const c of ['research', 'study', 'opensource', 'project', 'hackathon', 'teaching', 'career', 'highschool']) await page.locator(`.xm-chip[data-cat="${c}"]`).click();
     await wait(1600);
     const workPlaces = await page.$$eval('.xm-place', (els) => els.map((e) => e.getAttribute('data-place')).sort());
     ok(JSON.stringify(workPlaces) === JSON.stringify(['ktmb', 'milams', 'orangetheory', 'riviera']), 'map: WORK filter leaves the 4 work places');
@@ -156,35 +184,36 @@ try {
     ok(await page.locator('#xm-status').isVisible() && /No categories/.test(await page.locator('#xm-status').textContent()), 'map: empty-state message when all filters off');
     await page.locator('#xm-all').click();
     await wait(1400);
-    ok(await page.locator('.xm-dot').count() === 13, 'map: ALL restores every stop');
+    ok(await page.locator('.xm-dot').count() === 14, 'map: ALL restores every stop');
 
     // timeline keyboard
     await page.locator('body').click({ position: { x: 5, y: 300 } });
     await page.keyboard.press('ArrowRight');
-    await wait(2600);
-    ok(await page.locator('.xm-dot.is-active').getAttribute('data-id') === 'riviera-lifeguard', 'map: → starts the timeline at Riviera (2020)');
-    ok(/Riviera Country Club/.test(await page.locator('.xm-card').textContent().catch(() => '')), 'map: timeline step opens the card');
+    await wait(3000);
+    ok(await page.locator('.xm-dot.is-active').getAttribute('data-id') === 'columbus-hs', 'map: → starts the timeline at Columbus (2016)');
+    ok(/Christopher Columbus High School/.test(await page.locator('.xm-card').textContent().catch(() => '')), 'map: timeline step opens the card');
     await page.keyboard.press('ArrowRight');
-    await wait(2600);
-    ok(await page.locator('.xm-dot.is-active').getAttribute('data-id') === 'green-library', 'map: → then Green Library (2022)');
-    ok(page.url().endsWith('#green-library'), 'map: hash follows the selection');
+    await wait(3000);
+    ok(await page.locator('.xm-dot.is-active').getAttribute('data-id') === 'riviera-lifeguard', 'map: → then Riviera (2020)');
+    ok(page.url().endsWith('#riviera-lifeguard'), 'map: hash follows the selection');
     await page.locator('#xm-prev').click();
-    await wait(2600);
-    ok(await page.locator('.xm-dot.is-active').getAttribute('data-id') === 'riviera-lifeguard', 'map: ◀ goes back');
+    await wait(3000);
+    ok(await page.locator('.xm-dot.is-active').getAttribute('data-id') === 'columbus-hs', 'map: ◀ goes back');
 
     // related link Pinecrest -> PG6
-    await page.goto(BASE + '/map.html#ignite-pinecrest', { waitUntil: 'networkidle' });
-    await wait(2600);
+    await page.goto(BASE + '/map.html#ignite-pinecrest', { waitUntil: 'load' });
+    await mapReady(page);
+    await wait(3000);
     await page.locator('.xm-card__rel').click();
-    await wait(2800);
+    await wait(3500);
     ok(/Tech Station, Parking Garage 6/.test(await page.locator('.xm-card').textContent().catch(() => '')), 'map: Pinecrest card links to the PG6 training pin');
 
     // keyboard on a marker
     await page.locator('#xm-reset').click();
-    await wait(1500);
+    await wait(2000);
     await page.locator('.xm-pin').first().focus();
     await page.keyboard.press('Enter');
-    await wait(500);
+    await wait(3500);
     ok(await page.locator('.xm-card').count() === 1, 'map: Enter on a focused pin opens its card');
 
     // privacy text checks on rendered page
@@ -200,7 +229,8 @@ try {
   // ---------- map page, mobile ----------
   {
     const { ctx, page, errors } = await newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
-    await page.goto(BASE + '/map.html', { waitUntil: 'networkidle' });
+    await page.goto(BASE + '/map.html', { waitUntil: 'load' });
+    await mapReady(page);
     await wait(600);
     ok(await page.locator('#xm').getAttribute('data-view') === 'list', 'mobile: list view by default');
     ok(await page.locator('.xm-item__blurb').first().isVisible(), 'mobile: list shows blurbs');
@@ -210,7 +240,7 @@ try {
     await page.locator('.xm-online').scrollIntoViewIfNeeded();
     await page.screenshot({ path: join(shots, 'mobile-online.png') });
     await page.locator('.xm-item[data-id="ignite-pinecrest"] .xm-item__main').tap();
-    await wait(2800);
+    await wait(3500);
     ok(await page.locator('#xm').getAttribute('data-view') === 'map', 'mobile: "show on map" switches to map view');
     ok(/Pinecrest Preparatory Academy/.test(await page.locator('.xm-card').textContent().catch(() => '')), 'mobile: card open after show on map');
     await page.screenshot({ path: join(shots, 'mobile-map-card.png') });
@@ -235,8 +265,8 @@ try {
     const { ctx, page, errors } = await newPage({ blockTiles: true });
     await page.goto(BASE + '/map.html', { waitUntil: 'load' });
     await wait(2500);
-    ok(/tiles unavailable/i.test(await page.locator('#xm-status').textContent()), 'tiles blocked: notice shown');
-    ok(await page.locator('.xm-pin').count() === 5, 'tiles blocked: pins still render');
+    ok(/didn't load/i.test(await page.locator('#xm-status').textContent()), 'tiles blocked: notice shown');
+    ok(await page.locator('.xm-item').count() === 14, 'tiles blocked: list still works');
     const pageErrors = errors.filter((t) => !/Failed to load resource|ERR_FAILED/.test(t));
     ok(pageErrors.length === 0, 'tiles blocked: no script errors');
     await page.screenshot({ path: join(shots, 'map-no-tiles.png') });
@@ -246,8 +276,9 @@ try {
   // ---------- reduced motion ----------
   {
     const { ctx, page, errors } = await newPage({ reducedMotion: 'reduce' });
-    await page.goto(BASE + '/map.html#sylab', { waitUntil: 'networkidle' });
-    await wait(700);
+    await page.goto(BASE + '/map.html#sylab', { waitUntil: 'load' });
+    await mapReady(page);
+    await wait(1200);
     ok(/SyLab/.test(await page.locator('.xm-card').textContent().catch(() => '')), 'reduced motion: deep link opens without long animation');
     ok(errors.filter((t) => !isTileNoise(t)).length === 0, 'reduced motion: zero console errors');
     await ctx.close();

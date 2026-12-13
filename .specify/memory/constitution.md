@@ -7,8 +7,9 @@
 The site MUST stay plain HTML, CSS and JavaScript served as static files (`serve .` on Heroku,
 fronted by Cloudflare). No build step, bundler or framework is required to run it. Third-party
 libraries MUST be vendored into the repo (e.g. `vendor/`) rather than loaded from a CDN, so the
-page keeps working if a CDN is down. Runtime network calls are limited to map tiles and the
-existing Aviary stats endpoint.
+page keeps working if a CDN is down. Runtime network calls are limited to map data (tiles, map
+style, glyphs, sprites) and the existing Aviary stats endpoint. A WebGL map library is allowed
+when it is vendored and the page falls back to a usable list where WebGL is unavailable.
 
 Rationale: the deployment is `git push` of static files; anything else adds failure points.
 
@@ -48,6 +49,18 @@ alternative (a list) for map content.
 
 Rationale: the audience is recruiters on phones and laptops; a broken page is worse than none.
 
+### VI. Plain Voice
+
+Copy on the site MUST read like Daniel wrote it: direct, first person, plain verbs, short
+sentences that state facts ("I learned...", "I built...", "I gained experience in...").
+It MUST NOT use AI tells: em/en dashes in prose, "not X but Y" contrasts, aphorisms or
+mic-drop closers, crafted quotable lines, or words like leverage, passionate, journey, honed,
+robust, seamless. UI text MUST be the minimum a visitor needs: no taglines, ledes or captions
+that restate what the interface already shows. Source for the rules: job-workflow's
+tailor-application voice section and voicecheck.py.
+
+Rationale: recruiters spot AI-sounding copy instantly; it reads as corny and costs credibility.
+
 ## Source of Truth and Editing Constraints
 
 - `Portfolio.dc.html` is the design canvas and `index.html` is generated from it by the
@@ -74,4 +87,4 @@ or section added; PATCH: wording) and a note in the commit message. Every plan's
 Check MUST list each principle with pass/fail, and any violation MUST be justified in the plan's
 Complexity Tracking table.
 
-**Version**: 1.0.0 | **Ratified**: 2026-12-13 | **Last Amended**: 2026-12-13
+**Version**: 1.1.0 | **Ratified**: 2026-12-13 | **Last Amended**: 2026-12-13

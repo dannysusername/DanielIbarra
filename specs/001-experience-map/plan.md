@@ -1,5 +1,7 @@
 # Implementation Plan: Interactive Experience Map
 
+> Superseded in part by [002-map-3d-plain-voice](../002-map-3d-plain-voice/plan.md): the map engine is now MapLibre GL with OpenFreeMap vector tiles; Leaflet and Esri are gone.
+
 **Branch**: `claude/awesome-ride-5iab2i` → `main` | **Date**: 2026-12-13 | **Spec**: [spec.md](./spec.md)
 
 ## Summary

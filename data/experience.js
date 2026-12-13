@@ -1,6 +1,8 @@
 /*
  * Experience map data for /map.html.
- * Coordinates: OpenStreetMap Nominatim lookups on 2026-12-13 (see specs/001-experience-map/research.md).
+ * Coordinates: OpenStreetMap Nominatim lookups on 2026-12-13 (see specs/001-experience-map/research.md
+ * and specs/002-map-3d-plain-voice/research.md). Facts: job-workflow career-sync registry + Daniel.
+ * Voice: plain first person, no em dashes in prose (Constitution VI). Building outlines: data/footprints.js.
  * Privacy: public institutions and businesses only. Never add a residence or neighborhood.
  * After editing, run `node tools/build-static-list.mjs` to refresh the no-JS fallback in map.html.
  */
@@ -13,7 +15,8 @@ window.EXPERIENCE_DATA = {
     { id: "hackathon",  label: "HACKATHON",   color: "#ff8a3d" },
     { id: "teaching",   label: "TEACHING",    color: "#b18cff" },
     { id: "career",     label: "CAREER",      color: "#ff5c8a" },
-    { id: "work",       label: "WORK",        color: "#5ea8ff" }
+    { id: "work",       label: "WORK",        color: "#5ea8ff" },
+    { id: "highschool", label: "HIGH SCHOOL", color: "#ffe9a8" }
   ],
 
   campus: { id: "fiu-mmc", name: "FIU MMC", lat: 25.7553898, lon: -80.3762833 },
@@ -34,7 +37,7 @@ window.EXPERIENCE_DATA = {
           category: "research",
           start: "2026-10", end: "2027-04",
           dates: "Oct 2026 – Apr 2027",
-          blurb: "As a 2026–27 OURS scholar I do systems research in Dr. Raju Rangaswami's lab, with weekly faculty meetings, and I'll present a poster at FIU's Undergraduate Research Conference in April 2027."
+          blurb: "I was selected as an OURS scholar for 2026 to 2027 and do systems research in Dr. Raju Rangaswami's lab. I meet with faculty every week. In April 2027 I will present a poster at FIU's Undergraduate Research Conference."
         }
       ]
     },
@@ -53,7 +56,7 @@ window.EXPERIENCE_DATA = {
           category: "study",
           start: "2022-08", end: "present",
           dates: "2022 – present",
-          blurb: "My home base at FIU for data structures, OS and late-night project work. My senior capstone (Capstone II, leading the Pit Stop dev team) meets here.",
+          blurb: "This is where I study at FIU. I worked on data structures, operating systems and my own projects here, a lot of times late at night. My senior capstone, Capstone II, meets here and I lead the Pit Stop dev team.",
           links: [{ label: "Pit Stop", href: "https://pitstop.danielibarra.com" }],
           attachments: [
             { label: "Blockchain and Cryptocurrencies: Technical Principles", issued: "Dec 2022", href: "https://www.credly.com/badges/ad508c57-3928-4ed7-a6c5-7cba813d386f/public_url" },
@@ -72,13 +75,13 @@ window.EXPERIENCE_DATA = {
       experiences: [
         {
           id: "cis-3590",
-          title: "CIS 3590 · Open Source",
+          title: "CIS 3590 Open Source",
           room: "INV 302",
           role: "CIS 3590 student, open-source contributor",
           category: "opensource",
           start: "2026-08", end: "2026-12",
           dates: "Aug – Dec 2026",
-          blurb: "In CIS 3590 I contributed to real open-source repos through forks and pull requests, built an NL-to-SQL benchmark for IBM's Mellea project, earned the Internship Ready badge, and opened a PR on the BoxLang language server.",
+          blurb: "In CIS 3590 I learned how to contribute to open source projects using forks and pull requests. I built an NL to SQL benchmark for IBM's Mellea project, earned the Internship Ready badge and opened a pull request on the BoxLang language server.",
           links: [
             { label: "Mellea NL→SQL benchmark", href: "https://github.com/dannysusername/mellea-nl2sql-group3/tree/issue-14-benchmark" },
             { label: "BoxLang LSP PR", href: "https://github.com/ortus-boxlang/boxlang-lsp/pull/76" }
@@ -92,7 +95,7 @@ window.EXPERIENCE_DATA = {
           category: "project",
           start: "2026-09", end: "2026-12-04",
           dates: "Fall 2026 · Demo Day Dec 4, 2026",
-          blurb: "My team built a desktop app that schedules theater servers with Electron, React and a Python OR-Tools solver. I built the bridge between the app and the scheduler.",
+          blurb: "My team built a desktop app that schedules servers for a movie theater using Electron, React and a Python OR-Tools solver. I built the bridge that connects the app to the scheduler. We presented it at Demo Day on December 4.",
           links: [{ label: "Theater Scheduler repo", href: "https://github.com/Davbp24/advanced-web-dev" }]
         }
       ]
@@ -112,7 +115,7 @@ window.EXPERIENCE_DATA = {
           category: "hackathon",
           start: "2025-09-26", end: "2025-09-28",
           dates: "Sep 26–28, 2025",
-          blurb: "At Florida's largest hackathon (~1,500 hackers) we built RapidAid in 36 hours, a web app using the Gemini API to sort disaster relief requests. I later rebuilt it solo on AWS Amplify, Cognito, AppSync, DynamoDB and Lambda.",
+          blurb: "ShellHacks is Florida's largest hackathon with about 1,500 hackers. My team of four built RapidAid in 36 hours, a web app that uses the Gemini API to sort disaster relief requests. Later I rebuilt it on my own with AWS Amplify, Cognito, AppSync, DynamoDB and Lambda.",
           links: [
             { label: "RapidAid live", href: "https://main.d2h3lh72uw4b1b.amplifyapp.com" },
             { label: "RapidAid repo", href: "https://github.com/dannysusername/RapidAId" }
@@ -136,7 +139,7 @@ window.EXPERIENCE_DATA = {
           category: "teaching",
           start: "2026-10", end: "2026-12",
           dates: "Oct – Dec 2026",
-          blurb: "I trained with the IGNITE team on planning and running beginner coding lessons.",
+          blurb: "I trained with the IGNITE team on how to plan and run coding lessons for beginners.",
           related: "ignite-pinecrest"
         }
       ]
@@ -156,7 +159,7 @@ window.EXPERIENCE_DATA = {
           category: "career",
           start: "2026-10-29", end: "2026-10-29",
           dates: "Oct 29, 2026",
-          blurb: "I pitched myself to employers for Summer 2027 software internships and followed up with engineers I met."
+          blurb: "I talked with employers about software internships for Summer 2027 and followed up with the engineers I met."
         }
       ]
     },
@@ -175,7 +178,7 @@ window.EXPERIENCE_DATA = {
           category: "career",
           start: "2026-11-05", end: "2026-11-05",
           dates: "Nov 5, 2026",
-          blurb: "I met engineering recruiters, including from Ortus Solutions, and applied for internships."
+          blurb: "I met engineering recruiters, including recruiters from Ortus Solutions, and applied for internships."
         }
       ]
     },
@@ -189,12 +192,12 @@ window.EXPERIENCE_DATA = {
       experiences: [
         {
           id: "ignite-pinecrest",
-          title: "FIU IGNITE · Intro to Python",
+          title: "FIU IGNITE Intro to Python",
           role: "Co-instructor, FIU IGNITE",
           category: "teaching",
           start: "2026-10", end: "2026-12",
           dates: "Oct – Dec 2026",
-          blurb: "I co-teach a weekly intro Python class to elementary kids using CodeHS. Breaking ideas down for a room of kids made me a much clearer explainer.",
+          blurb: "I co-teach a weekly intro to Python class for elementary students using CodeHS. I learned how to break ideas down so kids can follow them, and it made me better at explaining things.",
           related: "ignite-training"
         }
       ]
@@ -209,12 +212,12 @@ window.EXPERIENCE_DATA = {
       experiences: [
         {
           id: "charter-cloud",
-          title: "Software & cloud for a Part 135 charter operator",
-          role: "Software and cloud work",
+          title: "Part 135 charter operator",
+          role: "Software and cloud",
           category: "work",
           start: "2025-01", end: "present",
           dates: "2025 – present",
-          blurb: "For a charter operator flying out of Miami Executive Airport, I run its AWS cloud setup and built Deadhead, a scheduling tool using live ADS-B flight data, Dijkstra-based routing and the Claude API.",
+          blurb: "I run the AWS cloud setup for a charter operator that flies out of Miami Executive Airport. I built Deadhead, a scheduling tool that uses live ADS-B flight data, Dijkstra based routing and the Claude API.",
           links: [{ label: "Deadhead", href: "https://deadhead.danielibarra.com" }]
         }
       ]
@@ -234,7 +237,7 @@ window.EXPERIENCE_DATA = {
           category: "work",
           start: "2020-08", end: "2022-08",
           dates: "Aug 2020 – Aug 2022",
-          blurb: "My first job, two years of staying calm, staying alert and owning a responsibility."
+          blurb: "This was my first job. I learned about customer service, being on time and working with a team. I gained experience in maintaining a business's needs and working with managers to operate the pool smoothly. I learned how to build interpersonal relationships with club members."
         }
       ]
     },
@@ -253,7 +256,7 @@ window.EXPERIENCE_DATA = {
           category: "work",
           start: "2022-10", end: "2023-03",
           dates: "Oct 2022 – Mar 2023",
-          blurb: "Working the deli counter taught me speed, accuracy and keeping customers happy during a rush."
+          blurb: "I worked the deli counter four days a week. I learned how to keep track of multiple orders when it got busy, close the kitchen with a five person team and train new hires."
         }
       ]
     },
@@ -272,7 +275,28 @@ window.EXPERIENCE_DATA = {
           category: "work",
           start: "2023-08", end: "2023-10",
           dates: "Aug – Oct 2023",
-          blurb: "Selling memberships taught me to listen first, explain clearly and handle a no without losing energy."
+          blurb: "I sold memberships, made outbound calls and scheduled appointments. I learned how to help customers with their requests and build relationships with them."
+        }
+      ]
+    },
+    {
+      id: "columbus",
+      name: "Christopher Columbus High School",
+      area: "3000 SW 87th Ave, Miami, FL",
+      lat: 25.7407261, lon: -80.3364759,
+      geo: "Nominatim 'Christopher Columbus High School, Miami' → OSM node 358729811 (25.7412541,-80.3360468); pin moved to the main school building, OSM way 435807717",
+      campus: null,
+      experiences: [
+        {
+          id: "columbus-hs",
+          title: "High school diploma",
+          role: "Student and competitive swimmer",
+          category: "highschool",
+          start: "2016-08", end: "2020-05",
+          dates: "Aug 2016 – May 2020",
+          blurb: "I took computer science electives here, which is where I was introduced to programming. I swam competitively for MACM (Metro Aquatic Club of Miami) and for Columbus. I also did community service with Blue Missions, including trips to the Dominican Republic.",
+          facts: ["3.5 GPA", "SAT 1210", "Bright Futures Medallion Scholarship, used at FIU", "District champions multiple years in a row", "State qualifier, top 10 at Regionals", "100+ service hours with Blue Missions"],
+          links: [{ label: "Swim rankings", href: "https://www.swimcloud.com/swimmer/532283/rankings/" }]
         }
       ]
     }
@@ -284,7 +308,6 @@ window.EXPERIENCE_DATA = {
     { title: "AWS Academy Cloud Foundations", provider: "AWS Academy", dates: "Sep 2026",
       links: [{ label: "Verify", href: "https://www.credly.com/badges/807ea8ca-83bc-49b1-9669-cc23eedbfc01/public_url" }] },
     { title: "BoxLang LSP pull request", provider: "Ortus Solutions · GitHub", dates: "Fall 2026",
-      note: "Added Expand Selection to the BoxLang language server.",
       links: [{ label: "View PR", href: "https://github.com/ortus-boxlang/boxlang-lsp/pull/76" }] }
   ]
 };
